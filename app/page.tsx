@@ -87,7 +87,7 @@ export default function Home() {
         </nav>
         <div className="header-actions">
           {loading ? <span className="loading-dot">लोड हो रहा है…</span> : user ? (
-            <>{isAdmin && <a className="login-button" href="/admin">Admin Dashboard</a>}<button className="login-button" onClick={logout}><LogOut size={17}/> Logout</button></>
+            <>{isAdmin && <a className="login-button" href="/admin">Admin Dashboard</a>}{user && !isAdmin && <a className="login-button" href="/owner">मेरा डैशबोर्ड</a>}<button className="login-button" onClick={logout}><LogOut size={17}/> Logout</button></>
           ) : <button className="login-button" onClick={login}><LogIn size={17}/> Google Login</button>}
           <button className="menu-button" aria-label="मेन्यू" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
         </div>
@@ -95,7 +95,7 @@ export default function Home() {
 
       {menuOpen && <div className="mobile-menu">
         <a href="#categories" onClick={() => setMenuOpen(false)}>कैटेगरी</a><a href="#how" onClick={() => setMenuOpen(false)}>कैसे काम करता है</a><a href="#owner" onClick={() => setMenuOpen(false)}>बिज़नेस जोड़ें</a>
-        {isAdmin && <a href="/admin" onClick={() => setMenuOpen(false)}>Admin Dashboard</a>}
+        {isAdmin && <a href="/admin" onClick={() => setMenuOpen(false)}>Admin Dashboard</a>}{user && !isAdmin && <a href="/owner" onClick={() => setMenuOpen(false)}>मेरा डैशबोर्ड</a>}
       </div>}
 
       <section className="hero">
@@ -125,7 +125,7 @@ export default function Home() {
         <div className="category-grid">
           {visibleCategories.map(item => {
             const Icon = iconFor(item.name);
-            return <button className="category-card" key={item.id} onClick={() => setNotice("“" + item.name + "” के LIVE बिज़नेस की सार्वजनिक सूची अभी तैयार की जा रही है।")}>
+            return <button className="category-card" key={item.id} onClick={() => { window.location.href = "/businesses?category=" + encodeURIComponent(item.name); }}>
               <span className="category-icon"><Icon size={25}/></span>
               <span className="category-copy"><strong>{item.name}</strong><small>इस कैटेगरी के बिज़नेस</small></span>
               <ArrowRight className="category-arrow" size={18}/>

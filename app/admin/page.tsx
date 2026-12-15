@@ -17,7 +17,7 @@ type Category = { active?: boolean };
 const modules = [
   { title: "नई रजिस्ट्रेशन", description: "नए बिज़नेस आवेदन और मंज़ूरी", icon: ClipboardList, href: "/admin/registrations", status: "उपलब्ध" },
   { title: "सभी बिज़नेस", description: "सभी आवेदन, मालिक और सदस्यता स्थिति", icon: Store, href: "/admin/businesses", status: "उपलब्ध" },
-  { title: "LIVE वेबसाइट", description: "स्वीकृत मिनी वेबसाइट का नियंत्रण", icon: Globe, href: "#live", status: "अगला चरण" },
+  { title: "LIVE वेबसाइट", description: "स्वीकृत सार्वजनिक बिज़नेस प्रोफाइल", icon: Globe, href: "/businesses", status: "उपलब्ध" },
   { title: "कैटेगरी", description: "कैटेगरी जोड़ें, बदलें और बंद करें", icon: Tags, href: "/admin/categories", status: "उपलब्ध" },
   { title: "Payment Management", description: "भुगतान की जाँच और रिकॉर्ड", icon: Wallet, href: "#payments", status: "अगला चरण" },
   { title: "Subscription & Expired", description: "मंज़ूर सदस्यताओं की अवधि और एक्सपायरी", icon: CalendarClock, href: "/admin/subscriptions", status: "उपलब्ध" },
@@ -94,7 +94,7 @@ export default function AdminDashboardPage() {
   const stats = [
     { label: "कुल रजिस्ट्रेशन", value: applications === null ? "—" : String(counts.total), note: applicationError || "सभी प्राप्त आवेदन", icon: Building2 },
     { label: "नए आवेदन", value: applications === null ? "—" : String(counts.pending), note: "मंज़ूरी की प्रतीक्षा में", icon: ClipboardList },
-    { label: "मंज़ूर आवेदन", value: applications === null ? "—" : String(counts.approved), note: "यह LIVE वेबसाइट की गिनती नहीं है", icon: Globe },
+    { label: "मंज़ूर आवेदन", value: applications === null ? "—" : String(counts.approved), note: "स्वीकृत आवेदन", icon: Globe },
     { label: "Expired आवेदन", value: applications === null ? "—" : String(counts.expired), note: "मंज़ूर आवेदन जिनकी अवधि पूरी हुई", icon: CalendarClock },
     { label: "Active कैटेगरी", value: categories === null ? "—" : String(counts.activeCategories), note: categoryError || `कुल ${counts.totalCategories} · बंद ${counts.inactiveCategories}`, icon: Tags },
     { label: "शिकायतें", value: "—", note: "शिकायत मॉड्यूल अभी उपलब्ध नहीं", icon: MessageSquareWarning }
@@ -119,7 +119,7 @@ export default function AdminDashboardPage() {
           {modules.map(({title,description,icon:Icon,href,status}) => <a className="admin-module-card" href={href} key={title}><span className="admin-module-icon"><Icon size={21}/></span><span className="admin-module-copy"><strong>{title}</strong><small>{description}</small></span><span className={status === "उपलब्ध" ? "admin-status-ready" : "admin-status-pending"}>{status}</span></a>)}
         </div>
       </section>
-      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूर आवेदन को अभी LIVE वेबसाइट न समझें—मालिक की वेबसाइट और सार्वजनिक लिस्टिंग का मॉड्यूल अभी बनना बाकी है। शिकायतें, भुगतान और अन्य मॉड्यूल भी तैयार होने पर ही चालू होंगे।</p></div></section>
+      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूरी के बाद सार्वजनिक बिज़नेस प्रोफाइल बनती है। मालिक /owner से अपनी जानकारी अपडेट कर सकता है। शिकायतें, भुगतान और अन्य मॉड्यूल भी तैयार होने पर ही चालू होंगे।</p></div></section>
       <footer className="admin-footer">ZARA SMART · हर सुविधा, एक ही जगह!</footer>
     </div>
   </main>;
