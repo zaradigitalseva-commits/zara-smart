@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { collection, doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { ArrowLeft, MapPin, Phone, MessageCircle, Clock3, Store } from "lucide-react";
 
 type Business={businessName:string;category:string;address:string;mobile:string;ownerName:string;status:string;about?:string;whatsapp?:string;hours?:string;website?:string;facebook?:string;};
-export default function PublicBusinessPage({params}:{params:{id:string}}){
+export default function PublicBusinessPage(){
+ const params=useParams<{id:string}>();
  const [item,setItem]=useState<Business|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  useEffect(()=>onSnapshot(doc(db,"businesses",params.id),s=>{if(s.exists()&&s.data().status==="live")setItem(s.data() as Business);else setItem(null);setLoading(false);},e=>{console.error(e);setError("जानकारी लोड नहीं हुई।");setLoading(false);}),[params.id]);
  if(loading)return <main className="register-page"><div className="register-card">लोड हो रहा है…</div></main>;
