@@ -10,8 +10,6 @@ service cloud.firestore {
         ];
     }
 
-    // Active categories are public so the business registration form can load them.
-    // Only the two named Super Admin accounts can create, edit, or delete categories.
     match /categories/{categoryId} {
       allow read: if resource.data.active == true || isSuperAdmin();
       allow create: if isSuperAdmin()
@@ -29,7 +27,34 @@ service cloud.firestore {
       allow delete: if isSuperAdmin();
     }
 
-    // All other collections remain closed until their own owner/admin rules are implemented.
+    match /businessApplications/{applicationId} {
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == "pending"
+        && request.resource.data.businessName is string
+        && request.resource.data.businessName.size() > 1
+        && request.resource.data.businessName.size() <= 100
+        && request.resource.data.ownerName is string
+        && request.resource.data.mobile is string
+        && request.resource.data.mobile.matches('^[0-9]{10}$')
+        && request.resource.data.address is string
+        && request.resource.data.address.size() > 5
+        && request.resource.data.category is string
+        && request.resource.data.category.size() > 0
+        && request.resource.data.keys().hasOnly([
+          "businessName", "ownerName", "mobile", "address", "category",
+          "description", "ownerUid", "ownerEmail", "status", "createdAt", "updatedAt"
+        ]);
+      allow get, list: if isSuperAdmin()
+        || (request.auth != null && resource.data.ownerUid == request.auth.uid);
+      allow update: if isSuperAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "status", "reviewedAt", "reviewedBy", "approvedAt", "subscriptionDays", "expiresAt"
+        ])
+        && request.resource.data.status in ["approved", "rejected"];
+      allow delete: if isSuperAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
