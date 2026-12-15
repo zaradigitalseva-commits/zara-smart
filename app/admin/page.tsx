@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, User } from "firebase/auth";
 import { collection, onSnapshot } from "firebase/firestore";
 import {
   Activity, Ambulance, Bell, Building2, CalendarClock, ChartNoAxesCombined,
-  ClipboardList, FileText, Globe, Image, LayoutDashboard, LogIn, LogOut,
-  MessageSquareWarning, Receipt, Settings, ShieldCheck, Store, Tags, Wallet
+  ClipboardList, Globe, Image, LogIn, LogOut, MessageSquareWarning,
+  Receipt, Settings, ShieldCheck, Store, Tags, Wallet
 } from "lucide-react";
 import { auth, db, googleProvider } from "@/lib/firebase";
 
 const ADMIN_EMAILS = ["zaradigitalseva@gmail.com", "ngogrant454@gmail.com"];
+type Application = { status?: string; expiresAt?: any };
+type Category = { active?: boolean };
 
 const modules = [
   { title: "नई रजिस्ट्रेशन", description: "नए बिज़नेस आवेदन और मंज़ूरी", icon: ClipboardList, href: "/admin/registrations", status: "उपलब्ध" },
@@ -29,10 +31,20 @@ const modules = [
   { title: "Admin Settings", description: "Super Admin और सुरक्षा", icon: Settings, href: "#settings", status: "अगला चरण" }
 ];
 
+function timestampMillis(value: any): number | null {
+  if (!value) return null;
+  if (typeof value.toMillis === "function") return value.toMillis();
+  if (typeof value.seconds === "number") return value.seconds * 1000;
+  const parsed = new Date(value).getTime();
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export default function AdminDashboardPage() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [categoryCount, setCategoryCount] = useState<number | null>(null);
+  const [applications, setApplications] = useState<Application[] | null>(null);
+  const [categories, setCategories] = useState<Category[] | null>(null);
+  const [applicationError, setApplicationError] = useState("");
   const [categoryError, setCategoryError] = useState("");
 
   const isAdmin = !!user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
@@ -44,26 +56,48 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     if (!isAdmin) return;
-    return onSnapshot(collection(db, "categories"), snapshot => {
-      setCategoryCount(snapshot.size);
+    const stopApplications = onSnapshot(collection(db, "businessApplications"), snapshot => {
+      setApplications(snapshot.docs.map(item => item.data() as Application));
+      setApplicationError("");
+    }, () => {
+      setApplications(null);
+      setApplicationError("आवेदन डेटा नहीं पढ़ा जा सका। Firebase Rules प्रकाशित करें।");
+    });
+    const stopCategories = onSnapshot(collection(db, "categories"), snapshot => {
+      setCategories(snapshot.docs.map(item => item.data() as Category));
       setCategoryError("");
     }, () => {
-      setCategoryCount(null);
-      setCategoryError("कैटेगरी डेटा नहीं पढ़ा जा सका। Firebase Rules और सही प्रोजेक्ट जाँचें।");
+      setCategories(null);
+      setCategoryError("कैटेगरी डेटा नहीं पढ़ा जा सका। Firebase Rules जाँचें।");
     });
+    return () => { stopApplications(); stopCategories(); };
   }, [isAdmin]);
+
+  const counts = useMemo(() => {
+    const rows = applications || [];
+    const now = Date.now();
+    return {
+      total: rows.length,
+      pending: rows.filter(item => item.status === "pending").length,
+      approved: rows.filter(item => item.status === "approved").length,
+      expired: rows.filter(item => item.status === "approved" && timestampMillis(item.expiresAt) !== null && timestampMillis(item.expiresAt)! <= now).length,
+      activeCategories: (categories || []).filter(item => item.active === true).length,
+      inactiveCategories: (categories || []).filter(item => item.active !== true).length,
+      totalCategories: (categories || []).length
+    };
+  }, [applications, categories]);
 
   if (!authReady) return <main className="admin-shell"><div className="admin-loading">Admin Dashboard लोड हो रहा है…</div></main>;
   if (!user) return <main className="admin-shell"><section className="admin-login-card"><ShieldCheck size={42}/><h1>ZARA SMART SUPER ADMIN</h1><p>Admin Dashboard खोलने के लिए अधिकृत Google अकाउंट से लॉगिन करें।</p><button onClick={() => signInWithPopup(auth, googleProvider)}><LogIn size={17}/> Google से लॉगिन करें</button><a href="/">होम पर वापस जाएँ</a></section></main>;
   if (!isAdmin) return <main className="admin-shell"><section className="admin-login-card"><ShieldCheck size={42}/><h1>Access नहीं मिला</h1><p>{user.email} को Super Admin की अनुमति नहीं है।</p><button onClick={() => signOut(auth)}><LogOut size={17}/> Logout</button></section></main>;
 
   const stats = [
-    { label: "कुल रजिस्ट्रेशन", value: "—", note: "डेटा मॉड्यूल बनना बाकी", icon: Building2 },
-    { label: "नए आवेदन", value: "—", note: "डेटा मॉड्यूल बनना बाकी", icon: ClipboardList },
-    { label: "LIVE वेबसाइट", value: "—", note: "डेटा मॉड्यूल बनना बाकी", icon: Globe },
-    { label: "Expired अकाउंट", value: "—", note: "डेटा मॉड्यूल बनना बाकी", icon: CalendarClock },
-    { label: "कुल कैटेगरी", value: categoryCount === null ? "—" : String(categoryCount), note: categoryError || "Firestore से लाइव गिनती", icon: Tags },
-    { label: "शिकायतें", value: "—", note: "डेटा मॉड्यूल बनना बाकी", icon: MessageSquareWarning }
+    { label: "कुल रजिस्ट्रेशन", value: applications === null ? "—" : String(counts.total), note: applicationError || "सभी प्राप्त आवेदन", icon: Building2 },
+    { label: "नए आवेदन", value: applications === null ? "—" : String(counts.pending), note: "मंज़ूरी की प्रतीक्षा में", icon: ClipboardList },
+    { label: "मंज़ूर आवेदन", value: applications === null ? "—" : String(counts.approved), note: "यह LIVE वेबसाइट की गिनती नहीं है", icon: Globe },
+    { label: "Expired आवेदन", value: applications === null ? "—" : String(counts.expired), note: "मंज़ूर आवेदन जिनकी अवधि पूरी हुई", icon: CalendarClock },
+    { label: "Active कैटेगरी", value: categories === null ? "—" : String(counts.activeCategories), note: categoryError || `कुल ${counts.totalCategories} · बंद ${counts.inactiveCategories}`, icon: Tags },
+    { label: "शिकायतें", value: "—", note: "शिकायत मॉड्यूल अभी उपलब्ध नहीं", icon: MessageSquareWarning }
   ];
 
   return <main className="admin-shell">
@@ -85,7 +119,7 @@ export default function AdminDashboardPage() {
           {modules.map(({title,description,icon:Icon,href,status}) => <a className="admin-module-card" href={href} key={title}><span className="admin-module-icon"><Icon size={21}/></span><span className="admin-module-copy"><strong>{title}</strong><small>{description}</small></span><span className={status === "उपलब्ध" ? "admin-status-ready" : "admin-status-pending"}>{status}</span></a>)}
         </div>
       </section>
-      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा</strong><p>अभी Firestore में केवल कैटेगरी मॉड्यूल के नियम तैयार हैं। बाकी मॉड्यूल को अलग-अलग सुरक्षित नियम और वास्तविक डेटा कनेक्शन मिलने के बाद ही चालू किया जाएगा। कोई नकली आँकड़ा या नकली भुगतान नहीं दिखाया जा रहा है।</p></div></section>
+      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूर आवेदन को अभी LIVE वेबसाइट न समझें—मालिक की वेबसाइट और सार्वजनिक लिस्टिंग का मॉड्यूल अभी बनना बाकी है। शिकायतें, भुगतान और अन्य मॉड्यूल भी तैयार होने पर ही चालू होंगे।</p></div></section>
       <footer className="admin-footer">ZARA SMART · हर सुविधा, एक ही जगह!</footer>
     </div>
   </main>;
