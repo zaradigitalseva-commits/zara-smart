@@ -2,8 +2,12 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function isSuperAdmin() {
-      return request.auth != null
+      return signedIn()
         && request.auth.token.email in [
           "zaradigitalseva@gmail.com",
           "ngogrant454@gmail.com"
@@ -11,7 +15,10 @@ service cloud.firestore {
     }
 
     match /categories/{categoryId} {
-      allow read: if resource.data.active == true || isSuperAdmin();
+      allow read: if isSuperAdmin()
+        || (signedIn() && resource.data.active == true)
+        || (!signedIn() && resource.data.active == true);
+
       allow create: if isSuperAdmin()
         && request.resource.data.keys().hasOnly(["name", "active", "createdAt", "createdBy"])
         && request.resource.data.name is string
@@ -19,42 +26,58 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 60
         && request.resource.data.active == true
         && request.resource.data.createdBy == request.auth.uid;
+
       allow update: if isSuperAdmin()
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name", "active", "updatedAt"]);
+
       allow delete: if isSuperAdmin();
     }
 
     match /businessApplications/{applicationId} {
-      allow create: if request.auth != null
+      allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
         && request.resource.data.status == "pending"
         && request.resource.data.businessName is string
         && request.resource.data.businessName.size() > 1
         && request.resource.data.businessName.size() <= 100
         && request.resource.data.ownerName is string
+        && request.resource.data.ownerName.size() > 0
+        && request.resource.data.ownerName.size() <= 100
         && request.resource.data.mobile is string
         && request.resource.data.mobile.matches('^[0-9]{10}$')
         && request.resource.data.address is string
         && request.resource.data.address.size() > 5
+        && request.resource.data.address.size() <= 500
         && request.resource.data.category is string
         && request.resource.data.category.size() > 0
+        && request.resource.data.category.size() <= 80
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1000
         && request.resource.data.keys().hasOnly([
           "businessName", "ownerName", "mobile", "address", "category",
           "description", "ownerUid", "ownerEmail", "status", "createdAt", "updatedAt"
         ]);
+
+      // Owners can only read their own application documents.
+      // Owner list queries must include where("ownerUid", "==", request.auth.uid).
       allow get, list: if isSuperAdmin()
-        || (request.auth != null && resource.data.ownerUid == request.auth.uid);
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+
+      // Only Super Admins can change review/subscription fields.
       allow update: if isSuperAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           "status", "reviewedAt", "reviewedBy", "approvedAt", "subscriptionDays", "expiresAt"
         ])
         && request.resource.data.status in ["approved", "rejected"];
+
       allow delete: if isSuperAdmin();
     }
 
+    // Deny every collection until its schema and ownership rules are explicitly designed.
     match /{document=**} {
       allow read, write: if false;
     }
