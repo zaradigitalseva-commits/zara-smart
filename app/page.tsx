@@ -119,7 +119,7 @@ export default function Home() {
 
       <section className="owner-section" id="owner">
         <div><span className="section-kicker">FOR LOCAL BUSINESS OWNERS</span><h2>अपना बिज़नेस भी जोड़ें</h2><p>अपनी दुकान, सर्विस या सुविधा की जानकारी जोड़ें और अपनी अलग मिनी वेबसाइट बनाएँ। Admin की मंज़ूरी के बाद आपकी लिस्टिंग LIVE होगी।</p></div>
-        <div className="owner-side"><div className="owner-icon"><Store size={28}/></div><strong>अपने बिज़नेस को ऑनलाइन पहचान दें</strong><span>आसान रजिस्ट्रेशन · अलग मालिक डैशबोर्ड · Admin approval</span>{loading ? <span>लॉगिन स्थिति जाँची जा रही है…</span> : user ? <div className="owner-login-state"><strong>आप पहले से Google से लॉगिन हैं।</strong><span>बिज़नेस रजिस्ट्रेशन फॉर्म उपलब्ध होने पर आप यहीं से शुरू कर सकेंगे।</span></div> : <button onClick={login}>Google Login से शुरू करें <ArrowRight size={17}/></button>}</div>
+        <div className="owner-side"><div className="owner-icon"><Store size={28}/></div><strong>अपने बिज़नेस को ऑनलाइन पहचान दें</strong><span>आसान रजिस्ट्रेशन · अलग मालिक डैशबोर्ड · Admin approval</span>{loading ? null : user ? <a className="owner-register-button" href="/register">बिज़नेस रजिस्टर करें <ArrowRight size={17}/></a> : <button onClick={login}>Google Login से शुरू करें <ArrowRight size={17}/></button>}</div>
       </section>
 
       <section className="how-section" id="how">
