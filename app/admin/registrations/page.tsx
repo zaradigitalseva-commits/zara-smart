@@ -7,7 +7,7 @@ import { auth,db,googleProvider } from "@/lib/firebase";
 import { ArrowLeft,CheckCircle2,Clock3,LogIn,LogOut,ShieldCheck,XCircle } from "lucide-react";
 
 const ADMINS=["zaradigitalseva@gmail.com","ngogrant454@gmail.com"];
-type Application={id:string;businessName:string;ownerName:string;mobile:string;address:string;category:string;description:string;ownerUid:string;ownerEmail:string;status:string;createdAt:any};
+type Application={id:string;businessName:string;ownerName:string;mobile:string;address:string;category:string;description:string;ownerUid:string;ownerEmail:string;status:string;createdAt:any;expiresAt?:any};
 
 export default function AdminRegistrationsPage(){
  const [user,setUser]=useState<User|null>(null);const [ready,setReady]=useState(false);
