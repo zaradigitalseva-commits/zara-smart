@@ -19,6 +19,7 @@ export default function RegisterBusiness() {
   const [categoryOptions,setCategoryOptions] = useState<string[]>([]);
   const [categoriesLoading,setCategoriesLoading] = useState(true);
   const [busy,setBusy] = useState(false);
+  const [whatsappUrl,setWhatsappUrl] = useState("");
 
   useEffect(()=>onAuthStateChanged(auth,current=>{setUser(current);setChecking(false);}),[]);
   useEffect(()=>{
@@ -52,8 +53,11 @@ export default function RegisterBusiness() {
         "पता: "+address.trim(),"आवेदन ID: "+ref.id,
         "स्थिति: Admin मंज़ूरी बाकी"
       ].join("\n");
-      setNotice("रजिस्ट्रेशन सफलतापूर्वक जमा हो गया। Admin की मंज़ूरी बाकी है। WhatsApp खुल रहा है।");
-      window.open("https://wa.me/9112170192?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
+      const waUrl="https://wa.me/9112170192?text="+encodeURIComponent(message);
+      setWhatsappUrl(waUrl);
+      setNotice("रजिस्ट्रेशन सफलतापूर्वक जमा हो गया। Admin की मंज़ूरी बाकी है। अगर WhatsApp अपने-आप न खुले, नीचे दिए बटन को दबाएँ।");
+      const waWindow=window.open(waUrl,"_blank");
+      if(waWindow) waWindow.opener=null;
       setBusinessName("");setOwnerName("");setMobile("");setAddress("");setCategory("");setDescription("");
     }catch(error){
       console.error("Business registration failed",error);
@@ -80,7 +84,7 @@ export default function RegisterBusiness() {
         </div>
         <p className="register-note">लोगो और बैनर फोटो जोड़ने की सुविधा अगले चरण में सुरक्षित अपलोड के साथ उपलब्ध होगी। अभी आवेदन बिना फोटो के जमा करें।</p>\n        <button className="register-submit" type="submit" disabled={busy||categoriesLoading||categoryOptions.length===0}>{busy?"जमा हो रहा है…":"रजिस्ट्रेशन जमा करें"} <ArrowLeft size={17}/></button>
       </form>
-      {notice&&<div className="register-notice" role="status">{notice}</div>}
+      {notice&&<div className="register-notice" role="status">{notice}{whatsappUrl&&<p><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">Admin को WhatsApp पर जानकारी भेजें</a></p>}</div>}
       <p className="register-foot">Admin की जाँच और मंज़ूरी के बाद ही बिज़नेस LIVE होगा।</p>
     </div>
   </div></main>;
