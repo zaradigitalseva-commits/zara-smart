@@ -2,7 +2,8 @@
 
 import { useEffect, useState, ChangeEvent, FormEvent } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { ArrowLeft, ImagePlus, Store, ShieldCheck } from "lucide-react";
 
 const categories = [
@@ -22,14 +23,14 @@ export default function RegisterBusiness() {
   const [description, setDescription] = useState("");
   const [logo, setLogo] = useState<File | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState("");\n  const [categoryOptions, setCategoryOptions] = useState<string[]>(defaultCategories);
 
   useEffect(() => onAuthStateChanged(auth, current => {
     setUser(current);
     setChecking(false);
   }), []);
 
-  const chooseImage = (setter: (file: File | null) => void) => (event: ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {\n    const q = query(collection(db, "categories"), where("active", "==", true));\n    return onSnapshot(q, snapshot => {\n      if (!snapshot.empty) {\n        const names = snapshot.docs.map(doc => String(doc.data().name || "")).filter(Boolean);\n        setCategoryOptions(names);\n      }\n    }, () => setCategoryOptions(defaultCategories));\n  }, []);\n\n  const chooseImage = (setter: (file: File | null) => void) => (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     if (file && !file.type.startsWith("image/")) {
       setNotice("कृपया केवल इमेज फ़ाइल चुनें।");
@@ -65,7 +66,7 @@ export default function RegisterBusiness() {
               <label>दुकान / बिज़नेस / सर्विस का नाम *<input required value={businessName} onChange={e=>setBusinessName(e.target.value)} placeholder="जैसे: राजेश जनरल स्टोर"/></label>
               <label>मालिक का पूरा नाम *<input required value={ownerName} onChange={e=>setOwnerName(e.target.value)} placeholder="मालिक का नाम"/></label>
               <label>मोबाइल नंबर *<input required type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={mobile} onChange={e=>setMobile(e.target.value.replace(/\\D/g,"").slice(0,10))} placeholder="10 अंकों का मोबाइल नंबर"/></label>
-              <label>कैटेगरी *<select required value={category} onChange={e=>setCategory(e.target.value)}><option value="">कैटेगरी चुनें</option>{categories.map(item=><option key={item}>{item}</option>)}</select></label>
+              <label>कैटेगरी *<select required value={category} onChange={e=>setCategory(e.target.value)}><option value="">कैटेगरी चुनें</option>{categoryOptions.map(item=><option key={item}>{item}</option>)}</select></label>
               <label className="register-full">पूरा पता *<textarea required rows={3} value={address} onChange={e=>setAddress(e.target.value)} placeholder="दुकान / सर्विस का पूरा पता, एरिया और शहर"/></label>
               <label className="register-full">बिज़नेस के बारे में जानकारी<textarea rows={3} value={description} onChange={e=>setDescription(e.target.value)} placeholder="आप क्या सामान बेचते हैं या कौन-सी सेवा देते हैं?"/></label>
             </div>
