@@ -6,7 +6,7 @@ import { collection, doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { ArrowLeft, MapPin, Phone, MessageCircle, Clock3, Store } from "lucide-react";
 
-type Business={businessName:string;category:string;address:string;mobile:string;ownerName:string;status:string;about?:string;whatsapp?:string;hours?:string;website?:string;facebook?:string;};
+type Business={businessName:string;category:string;address:string;mobile:string;ownerName:string;status:string;about?:string;description?:string;whatsapp?:string;hours?:string;website?:string;facebook?:string;};
 export default function PublicBusinessPage(){
  const params=useParams<{id:string}>();
  const [item,setItem]=useState<Business|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
