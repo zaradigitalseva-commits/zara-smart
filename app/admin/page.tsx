@@ -16,7 +16,7 @@ type Category = { active?: boolean };
 
 const modules = [
   { title: "नई रजिस्ट्रेशन", description: "नए बिज़नेस आवेदन और मंज़ूरी", icon: ClipboardList, href: "/admin/registrations", status: "उपलब्ध" },
-  { title: "सभी बिज़नेस", description: "मालिकों और बिज़नेस की पूरी सूची", icon: Store, href: "#businesses", status: "अगला चरण" },
+  { title: "सभी बिज़नेस", description: "सभी आवेदन, मालिक और सदस्यता स्थिति", icon: Store, href: "/admin/businesses", status: "उपलब्ध" },
   { title: "LIVE वेबसाइट", description: "स्वीकृत मिनी वेबसाइट का नियंत्रण", icon: Globe, href: "#live", status: "अगला चरण" },
   { title: "कैटेगरी", description: "कैटेगरी जोड़ें, बदलें और बंद करें", icon: Tags, href: "/admin/categories", status: "उपलब्ध" },
   { title: "Payment Management", description: "भुगतान की जाँच और रिकॉर्ड", icon: Wallet, href: "#payments", status: "अगला चरण" },
