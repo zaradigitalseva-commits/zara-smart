@@ -60,7 +60,7 @@ export default function Home() {
     <main>
       <header className="topbar">
         <a className="brand" href="/" aria-label="ZARA SMART Home">
-          <span className="brand-mark">Z</span>
+          <span className="brand-mark">ZS</span>
           <span><strong>ZARA SMART</strong><small>हर सुविधा, एक ही जगह!</small></span>
         </a>
         <nav className="desktop-nav">
@@ -70,7 +70,7 @@ export default function Home() {
         </nav>
         <div className="header-actions">
           {loading ? <span className="loading-dot">लोड हो रहा है…</span> : user ? (
-            <button className="login-button" onClick={logout}><LogOut size={17}/> Logout</button>
+            <>{isAdmin && <a className="login-button" href="/admin">Admin Dashboard</a>}<button className="login-button" onClick={logout}><LogOut size={17}/> Logout</button></>
           ) : (
             <button className="login-button" onClick={login}><LogIn size={17}/> Google Login</button>
           )}
