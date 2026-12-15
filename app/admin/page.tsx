@@ -13,7 +13,7 @@ import { auth, db, googleProvider } from "@/lib/firebase";
 const ADMIN_EMAILS = ["zaradigitalseva@gmail.com", "ngogrant454@gmail.com"];
 
 const modules = [
-  { title: "नई रजिस्ट्रेशन", description: "नए बिज़नेस आवेदन और मंज़ूरी", icon: ClipboardList, href: "#registrations", status: "अगला चरण" },
+  { title: "नई रजिस्ट्रेशन", description: "नए बिज़नेस आवेदन और मंज़ूरी", icon: ClipboardList, href: "/admin/registrations", status: "उपलब्ध" },
   { title: "सभी बिज़नेस", description: "मालिकों और बिज़नेस की पूरी सूची", icon: Store, href: "#businesses", status: "अगला चरण" },
   { title: "LIVE वेबसाइट", description: "स्वीकृत मिनी वेबसाइट का नियंत्रण", icon: Globe, href: "#live", status: "अगला चरण" },
   { title: "कैटेगरी", description: "कैटेगरी जोड़ें, बदलें और बंद करें", icon: Tags, href: "/admin/categories", status: "उपलब्ध" },
