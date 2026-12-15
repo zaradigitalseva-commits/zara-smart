@@ -6,8 +6,6 @@ import { addDoc, collection, onSnapshot, query, serverTimestamp, where } from "f
 import { auth, db } from "@/lib/firebase";
 import { ArrowLeft, ImagePlus, Store, ShieldCheck } from "lucide-react";
 
-const defaultCategories = ["दुकानें","होटल और रेस्टोरेंट","स्थानीय सेवाएँ","अस्पताल और डॉक्टर","एम्बुलेंस","मेडिकल","प्रॉपर्टी","वाहन सेवाएँ","शिक्षा और किताबें","खरीदारी","खाना और कैटरिंग","स्वास्थ्य सेवाएँ","अन्य"];
-
 export default function RegisterBusiness() {
   const [user,setUser] = useState<User|null>(null);
   const [checking,setChecking] = useState(true);
@@ -20,15 +18,22 @@ export default function RegisterBusiness() {
   const [logo,setLogo] = useState<File|null>(null);
   const [banner,setBanner] = useState<File|null>(null);
   const [notice,setNotice] = useState("");
-  const [categoryOptions,setCategoryOptions] = useState<string[]>(defaultCategories);
+  const [categoryOptions,setCategoryOptions] = useState<string[]>([]);
+  const [categoriesLoading,setCategoriesLoading] = useState(true);
   const [busy,setBusy] = useState(false);
 
   useEffect(()=>onAuthStateChanged(auth,current=>{setUser(current);setChecking(false);}),[]);
   useEffect(()=>{
     const q=query(collection(db,"categories"),where("active","==",true));
     return onSnapshot(q,snapshot=>{
-      if(!snapshot.empty) setCategoryOptions(snapshot.docs.map(item=>String(item.data().name||"")).filter(Boolean));
-    },()=>setCategoryOptions(defaultCategories));
+      setCategoryOptions(snapshot.docs.map(item=>String(item.data().name||"")).filter(Boolean).sort((a,b)=>a.localeCompare(b,"hi")));
+      setCategoriesLoading(false);
+    },error=>{
+      console.error("Category list failed",error);
+      setCategoryOptions([]);
+      setCategoriesLoading(false);
+      setNotice("कैटेगरी सूची लोड नहीं हुई। Admin से Firestore Rules और कैटेगरी सेटिंग जाँचने को कहें।");
+    });
   },[]);
 
   const chooseImage=(setter:(file:File|null)=>void)=>(event:ChangeEvent<HTMLInputElement>)=>{
@@ -79,7 +84,7 @@ export default function RegisterBusiness() {
           <label>दुकान / बिज़नेस / सर्विस का नाम *<input required value={businessName} onChange={e=>setBusinessName(e.target.value)} placeholder="जैसे: राजेश जनरल स्टोर"/></label>
           <label>मालिक का पूरा नाम *<input required value={ownerName} onChange={e=>setOwnerName(e.target.value)} placeholder="मालिक का नाम"/></label>
           <label>मोबाइल नंबर *<input required type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={mobile} onChange={e=>setMobile(e.target.value.replace(/\D/g,"").slice(0,10))} placeholder="10 अंकों का मोबाइल नंबर"/></label>
-          <label>कैटेगरी *<select required value={category} onChange={e=>setCategory(e.target.value)}><option value="">कैटेगरी चुनें</option>{categoryOptions.map(item=><option key={item} value={item}>{item}</option>)}</select></label>
+          <label>कैटेगरी *<select required disabled={categoriesLoading||categoryOptions.length===0} value={category} onChange={e=>setCategory(e.target.value)}><option value="">{categoriesLoading?"कैटेगरी लोड हो रही है…":categoryOptions.length?"कैटेगरी चुनें":"अभी कोई सक्रिय कैटेगरी नहीं है"}</option>{categoryOptions.map(item=><option key={item} value={item}>{item}</option>)}</select></label>
           <label className="register-full">पूरा पता *<textarea required rows={3} value={address} onChange={e=>setAddress(e.target.value)} placeholder="दुकान / सर्विस का पूरा पता, एरिया और शहर"/></label>
           <label className="register-full">बिज़नेस के बारे में जानकारी<textarea rows={3} value={description} onChange={e=>setDescription(e.target.value)} placeholder="आप क्या सामान बेचते हैं या कौन-सी सेवा देते हैं?"/></label>
         </div>
@@ -88,7 +93,7 @@ export default function RegisterBusiness() {
           <label className="register-upload"><ImagePlus size={22}/><strong>बैनर इमेज</strong><span>{banner?.name||"बैनर अभी अपलोड नहीं होगा"}</span><input type="file" accept="image/*" onChange={chooseImage(setBanner)}/></label>
         </div>
         <p className="register-note">फिलहाल सुरक्षित फोटो अपलोड उपलब्ध नहीं है। फोटो चुनने पर आवेदन जमा नहीं होगा। फोटो बाद में जोड़ी जा सकती हैं।</p>
-        <button className="register-submit" type="submit" disabled={busy}>{busy?"जमा हो रहा है…":"रजिस्ट्रेशन जमा करें"} <ArrowLeft size={17}/></button>
+        <button className="register-submit" type="submit" disabled={busy||categoriesLoading||categoryOptions.length===0}>{busy?"जमा हो रहा है…":"रजिस्ट्रेशन जमा करें"} <ArrowLeft size={17}/></button>
       </form>
       {notice&&<div className="register-notice" role="status">{notice}</div>}
       <p className="register-foot">Admin की जाँच और मंज़ूरी के बाद ही बिज़नेस LIVE होगा।</p>
