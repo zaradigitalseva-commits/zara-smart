@@ -6,7 +6,7 @@ import { auth, db } from "@/lib/firebase";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { ArrowLeft, ImagePlus, Store, ShieldCheck } from "lucide-react";
 
-const categories = [
+const defaultCategories = [
   "दुकानें", "होटल और रेस्टोरेंट", "स्थानीय सेवाएँ", "अस्पताल और डॉक्टर",
   "एम्बुलेंस", "मेडिकल", "प्रॉपर्टी", "वाहन सेवाएँ", "शिक्षा और किताबें",
   "खरीदारी", "खाना और कैटरिंग", "स्वास्थ्य सेवाएँ", "अन्य"
@@ -23,14 +23,25 @@ export default function RegisterBusiness() {
   const [description, setDescription] = useState("");
   const [logo, setLogo] = useState<File | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
-  const [notice, setNotice] = useState("");\n  const [categoryOptions, setCategoryOptions] = useState<string[]>(defaultCategories);
+  const [notice, setNotice] = useState("");
+  const [categoryOptions, setCategoryOptions] = useState<string[]>(defaultCategories);
 
   useEffect(() => onAuthStateChanged(auth, current => {
     setUser(current);
     setChecking(false);
   }), []);
 
-  useEffect(() => {\n    const q = query(collection(db, "categories"), where("active", "==", true));\n    return onSnapshot(q, snapshot => {\n      if (!snapshot.empty) {\n        const names = snapshot.docs.map(doc => String(doc.data().name || "")).filter(Boolean);\n        setCategoryOptions(names);\n      }\n    }, () => setCategoryOptions(defaultCategories));\n  }, []);\n\n  const chooseImage = (setter: (file: File | null) => void) => (event: ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    const q = query(collection(db, "categories"), where("active", "==", true));
+    return onSnapshot(q, snapshot => {
+      if (!snapshot.empty) {
+        const names = snapshot.docs.map(item => String(item.data().name || "")).filter(Boolean);
+        setCategoryOptions(names);
+      }
+    }, () => setCategoryOptions(defaultCategories));
+  }, []);
+
+  const chooseImage = (setter: (file: File | null) => void) => (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     if (file && !file.type.startsWith("image/")) {
       setNotice("कृपया केवल इमेज फ़ाइल चुनें।");
@@ -48,7 +59,7 @@ export default function RegisterBusiness() {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setNotice("फॉर्म का डिज़ाइन तैयार है, लेकिन अभी सुरक्षित Firebase रजिस्ट्रेशन कनेक्शन चालू नहीं है। आपका फॉर्म जमा नहीं हुआ है। कनेक्शन और Admin approval प्रक्रिया पूरी होने के बाद ही सबमिट चालू होगा।");
+    setNotice("फॉर्म का डिज़ाइन तैयार है, लेकिन अभी सुरक्षित Firebase रजिस्ट्रेशन कनेक्शन चालू नहीं है। आपका फॉर्म जमा नहीं हुआ है।");
   };
 
   if (checking) return <main className="register-page"><div className="register-card">लोड हो रहा है…</div></main>;
