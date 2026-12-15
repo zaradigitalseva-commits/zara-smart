@@ -9,6 +9,8 @@ import {
   ArrowRight, ShieldCheck, LogIn, LogOut, X
 } from "lucide-react";
 
+const ADMIN_EMAILS = ["zaradigitalseva@gmail.com", "ngogrant454@gmail.com"];
+
 const categories = [
   { name: "दुकानें", en: "Shops", detail: "किराना, कपड़े, मोबाइल और अन्य", icon: Store },
   { name: "होटल और रेस्टोरेंट", en: "Hotels & Food", detail: "होटल, ढाबे, कैफे और भोजन", icon: Hotel },
@@ -30,6 +32,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState("");
+  const isAdmin = !!user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
 
   useEffect(() => onAuthStateChanged(auth, (current) => {
     setUser(current);
