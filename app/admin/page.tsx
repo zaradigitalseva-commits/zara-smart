@@ -21,12 +21,12 @@ const modules = [
   { title: "कैटेगरी", description: "कैटेगरी जोड़ें, बदलें और बंद करें", icon: Tags, href: "/admin/categories", status: "उपलब्ध" },
   { title: "Subscription & Expired", description: "मंज़ूर सदस्यताओं की अवधि और एक्सपायरी", icon: CalendarClock, href: "/admin/subscriptions", status: "उपलब्ध" },
   { title: "Photo Requests", description: "अतिरिक्त फोटो की अनुमति", icon: Image, href: "/admin/photos", status: "उपलब्ध" },
-  { title: "Customer Bills", description: "बिल और ग्राहक खरीद रिकॉर्ड", icon: Receipt, href: "/admin/bills", status: "अगला चरण" },
-  { title: "Ambulance Management", description: "एम्बुलेंस और ड्राइवर प्रबंधन", icon: Ambulance, href: "/admin/ambulance", status: "अगला चरण" },
-  { title: "Complaints", description: "ग्राहकों की शिकायतें", icon: MessageSquareWarning, href: "/admin/complaints", status: "अगला चरण" },
-  { title: "Notifications", description: "मालिकों और ग्राहकों को सूचना", icon: Bell, href: "/admin/notifications", status: "अगला चरण" },
+  { title: "Customer Bills", description: "बिल और ग्राहक खरीद रिकॉर्ड", icon: Receipt, href: "/admin/bills", status: "उपलब्ध" },
+  { title: "Ambulance Management", description: "एम्बुलेंस और ड्राइवर प्रबंधन", icon: Ambulance, href: "/admin/ambulance", status: "उपलब्ध" },
+  { title: "Complaints", description: "ग्राहकों की शिकायतें", icon: MessageSquareWarning, href: "/admin/complaints", status: "उपलब्ध" },
+  { title: "Notifications", description: "मालिकों और ग्राहकों को सूचना", icon: Bell, href: "/admin/notifications", status: "उपलब्ध" },
   { title: "Reports", description: "रजिस्ट्रेशन और सदस्यता रिपोर्ट", icon: ChartNoAxesCombined, href: "/admin/reports", status: "उपलब्ध" },
-  { title: "Admin Activity Log", description: "किस Admin ने क्या बदलाव किया", icon: Activity, href: "/admin/activity", status: "अगला चरण" },
+  { title: "Admin Activity Log", description: "किस Admin ने क्या बदलाव किया", icon: Activity, href: "/admin/activity", status: "उपलब्ध" },
   { title: "Admin Settings", description: "Super Admin और सुरक्षा", icon: Settings, href: "/admin/settings", status: "उपलब्ध" }
 ];
 
@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
     { label: "मंज़ूर आवेदन", value: applications === null ? "—" : String(counts.approved), note: "LIVE/मंज़ूर आवेदन", icon: Globe },
     { label: "Expired आवेदन", value: applications === null ? "—" : String(counts.expired), note: "मंज़ूर आवेदन जिनकी अवधि पूरी हुई", icon: CalendarClock },
     { label: "Active कैटेगरी", value: categories === null ? "—" : String(counts.activeCategories), note: categoryError || `कुल ${counts.totalCategories} · बंद ${counts.inactiveCategories}`, icon: Tags },
-    { label: "शिकायतें", value: "—", note: "शिकायत मॉड्यूल अभी उपलब्ध नहीं", icon: MessageSquareWarning }
+    { label: "शिकायतें", value: "—", note: "Complaints रिकॉर्ड उपलब्ध होने पर दिखेंगे", icon: MessageSquareWarning }
   ];
 
   return <main className="admin-shell">
