@@ -87,7 +87,7 @@ export default function Home() {
         </nav>
         <div className="header-actions">
           {loading ? <span className="loading-dot">लोड हो रहा है…</span> : user ? (
-            <>{isAdmin && <a className="login-button" href="/admin">Admin Dashboard</a>}<button className="login-button" onClick={logout}><LogOut size={17}/> Logout</button></>
+            <>{isAdmin && <a className="login-button" href="/admin">Admin Dashboard</a>}<a className="login-button" href="/owner">मेरा बिज़नेस</a><button className="login-button" onClick={logout}><LogOut size={17}/> Logout</button></>
           ) : <button className="login-button" onClick={login}><LogIn size={17}/> Google Login</button>}
           <button className="menu-button" aria-label="मेन्यू" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
         </div>
@@ -95,7 +95,7 @@ export default function Home() {
 
       {menuOpen && <div className="mobile-menu">
         <a href="#categories" onClick={() => setMenuOpen(false)}>कैटेगरी</a><a href="#how" onClick={() => setMenuOpen(false)}>कैसे काम करता है</a><a href="#owner" onClick={() => setMenuOpen(false)}>बिज़नेस जोड़ें</a>
-        {isAdmin && <a href="/admin" onClick={() => setMenuOpen(false)}>Admin Dashboard</a>}
+        {user && <a href="/owner" onClick={() => setMenuOpen(false)}>मेरा बिज़नेस</a>}{isAdmin && <a href="/admin" onClick={() => setMenuOpen(false)}>Admin Dashboard</a>}
       </div>}
 
       <section className="hero">
@@ -125,7 +125,7 @@ export default function Home() {
         <div className="category-grid">
           {visibleCategories.map(item => {
             const Icon = iconFor(item.name);
-            return <button className="category-card" key={item.id} onClick={() => setNotice("“" + item.name + "” के LIVE बिज़नेस की सार्वजनिक सूची अभी तैयार की जा रही है।")}>
+            return <button className="category-card" key={item.id} onClick={() => { window.location.href = "/businesses?category=" + encodeURIComponent(item.name); }}>
               <span className="category-icon"><Icon size={25}/></span>
               <span className="category-copy"><strong>{item.name}</strong><small>इस कैटेगरी के बिज़नेस</small></span>
               <ArrowRight className="category-arrow" size={18}/>
@@ -137,7 +137,7 @@ export default function Home() {
       </section>
 
       <section className="owner-section" id="owner">
-        <div><span className="section-kicker">FOR LOCAL BUSINESS OWNERS</span><h2>अपना बिज़नेस भी जोड़ें</h2><p>अपनी दुकान, सर्विस या सुविधा की जानकारी जोड़ें। Admin की जाँच और मंज़ूरी के बाद अगला चरण पूरा होने पर आपकी लिस्टिंग सार्वजनिक होगी।</p></div>
+        <div><span className="section-kicker">FOR LOCAL BUSINESS OWNERS</span><h2>अपना बिज़नेस भी जोड़ें</h2><p>अपनी दुकान, सर्विस या सुविधा की जानकारी जोड़ें। Admin की मंज़ूरी मिलते ही आपकी लिस्टिंग 30 दिनों के लिए LIVE होगी।</p></div>
         <div className="owner-side"><div className="owner-icon"><Store size={28}/></div><strong>अपने बिज़नेस को ऑनलाइन पहचान दें</strong><span>आसान रजिस्ट्रेशन · अलग मालिक डैशबोर्ड · Admin approval</span>{loading ? null : user ? <a className="owner-register-button" href="/register">बिज़नेस रजिस्टर करें <ArrowRight size={17}/></a> : <button onClick={login}>Google Login से शुरू करें <ArrowRight size={17}/></button>}</div>
       </section>
 
