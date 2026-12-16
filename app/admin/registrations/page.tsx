@@ -2,7 +2,7 @@
 
 import { useEffect,useMemo,useState } from "react";
 import { onAuthStateChanged,signInWithPopup,signOut,User } from "firebase/auth";
-import { collection,doc,onSnapshot,orderBy,query,serverTimestamp,writeBatch } from "firebase/firestore";
+import { collection,doc,getDoc,onSnapshot,orderBy,query,serverTimestamp,writeBatch } from "firebase/firestore";
 import { auth,db,googleProvider } from "@/lib/firebase";
 import { ArrowLeft,CheckCircle2,Clock3,LogIn,LogOut,ShieldCheck,XCircle } from "lucide-react";
 
@@ -21,11 +21,11 @@ export default function AdminRegistrationsPage(){
   if(!window.confirm(status==="approved"?item.businessName+" का आवेदन मंज़ूर करके 30 दिन के लिए LIVE करें?":item.businessName+" का आवेदन Reject करें?"))return;
   setBusy(item.id);setError("");
   try{
-   const now=new Date();const expiry=new Date(now.getTime()+days*86400000);
+   const platformSettings=await getDoc(doc(db,"platformSettings","main"));\n   const configuredDays=Number(platformSettings.data()?.defaultSubscriptionDays)||30;\n   const approvedDays=status==="approved"?Math.max(1,Math.min(3650,configuredDays)):0;\n   const now=new Date();const expiry=new Date(now.getTime()+approvedDays*86400000);
    const batch=writeBatch(db);
    batch.update(doc(db,"businessApplications",item.id),{
     status,reviewedAt:serverTimestamp(),reviewedBy:user?.email||"",
-    ...(status==="approved"?{approvedAt:serverTimestamp(),subscriptionDays:days,expiresAt:expiry}:{})
+    ...(status==="approved"?{approvedAt:serverTimestamp(),subscriptionDays:approvedDays,expiresAt:expiry}:{})
    });
    if(status==="approved") batch.set(doc(db,"businesses",item.id),{
     applicationId:item.id,businessName:item.businessName,ownerName:item.ownerName,mobile:item.mobile,
@@ -43,7 +43,7 @@ export default function AdminRegistrationsPage(){
  return <main className="register-page"><div className="register-wrap">
   <a className="register-back" href="/admin"><ArrowLeft size={17}/> Admin Dashboard</a>
   <section className="register-card">
-   <div className="register-heading"><span className="register-icon"><ShieldCheck size={25}/></span><div><span className="section-kicker">ZARA SMART SUPER ADMIN</span><h1>नई रजिस्ट्रेशन</h1><p>आवेदन जाँचें। Approve करते ही बिज़नेस 30 दिन के लिए LIVE होगा और मालिक को WhatsApp पर संपर्क किया जा सकेगा।</p></div></div>
+   <div className="register-heading"><span className="register-icon"><ShieldCheck size={25}/></span><div><span className="section-kicker">ZARA SMART SUPER ADMIN</span><h1>नई रजिस्ट्रेशन</h1><p>आवेदन जाँचें। Approve करते ही बिज़नेस निर्धारित अवधि के लिए LIVE होगा और मालिक को WhatsApp पर संपर्क किया जा सकेगा।</p></div></div>
    <div className="register-account">लॉगिन: {user.email}<button className="admin-logout" onClick={()=>signOut(auth)}><LogOut size={15}/> Logout</button></div>
    <div className="admin-registration-summary"><span>कुल आवेदन <b>{items.length}</b></span><span>मंज़ूरी बाकी <b>{pending.length}</b></span></div>
    {error&&<div className="register-notice">{error}</div>}
