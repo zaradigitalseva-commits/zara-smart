@@ -17,7 +17,7 @@ type Category = { active?: boolean };
 const modules = [
   { title: "नई रजिस्ट्रेशन", description: "नए बिज़नेस आवेदन और मंज़ूरी", icon: ClipboardList, href: "/admin/registrations", status: "उपलब्ध" },
   { title: "सभी बिज़नेस", description: "सभी आवेदन, मालिक और सदस्यता स्थिति", icon: Store, href: "/admin/businesses", status: "उपलब्ध" },
-  { title: "LIVE वेबसाइट", description: "स्वीकृत मिनी वेबसाइट का नियंत्रण", icon: Globe, href: "#live", status: "अगला चरण" },
+  { title: "LIVE वेबसाइट", description: "स्वीकृत मिनी वेबसाइट का नियंत्रण", icon: Globe, href: "/admin/live", status: "उपलब्ध" },
   { title: "कैटेगरी", description: "कैटेगरी जोड़ें, बदलें और बंद करें", icon: Tags, href: "/admin/categories", status: "उपलब्ध" },
   { title: "Subscription & Expired", description: "मंज़ूर सदस्यताओं की अवधि और एक्सपायरी", icon: CalendarClock, href: "/admin/subscriptions", status: "उपलब्ध" },
   { title: "Photo Requests", description: "अतिरिक्त फोटो की अनुमति", icon: Image, href: "#photos", status: "अगला चरण" },
@@ -25,9 +25,9 @@ const modules = [
   { title: "Ambulance Management", description: "एम्बुलेंस और ड्राइवर प्रबंधन", icon: Ambulance, href: "#ambulance", status: "अगला चरण" },
   { title: "Complaints", description: "ग्राहकों की शिकायतें", icon: MessageSquareWarning, href: "#complaints", status: "अगला चरण" },
   { title: "Notifications", description: "मालिकों और ग्राहकों को सूचना", icon: Bell, href: "#notifications", status: "अगला चरण" },
-  { title: "Reports", description: "रजिस्ट्रेशन और सदस्यता रिपोर्ट", icon: ChartNoAxesCombined, href: "#reports", status: "अगला चरण" },
+  { title: "Reports", description: "रजिस्ट्रेशन और सदस्यता रिपोर्ट", icon: ChartNoAxesCombined, href: "/admin/reports", status: "उपलब्ध" },
   { title: "Admin Activity Log", description: "किस Admin ने क्या बदलाव किया", icon: Activity, href: "#activity", status: "अगला चरण" },
-  { title: "Admin Settings", description: "Super Admin और सुरक्षा", icon: Settings, href: "#settings", status: "अगला चरण" }
+  { title: "Admin Settings", description: "Super Admin और सुरक्षा", icon: Settings, href: "/admin/settings", status: "उपलब्ध" }
 ];
 
 function timestampMillis(value: any): number | null {
