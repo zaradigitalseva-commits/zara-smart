@@ -14,13 +14,19 @@ service cloud.firestore {
         ];
     }
 
+    function isOwnerOfBusiness() {
+      return signedIn()
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
     match /categories/{categoryId} {
       allow read: if isSuperAdmin()
-        || (signedIn() && resource.data.active == true)
-        || (!signedIn() && resource.data.active == true);
+        || resource.data.active == true;
 
       allow create: if isSuperAdmin()
-        && request.resource.data.keys().hasOnly(["name", "active", "createdAt", "createdBy"])
+        && request.resource.data.keys().hasOnly([
+          "name", "active", "createdAt", "createdBy"
+        ])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60
@@ -31,7 +37,8 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name", "active", "updatedAt"]);
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["name", "active", "updatedAt"]);
 
       allow delete: if isSuperAdmin();
     }
@@ -59,25 +66,60 @@ service cloud.firestore {
         && request.resource.data.description.size() <= 1000
         && request.resource.data.keys().hasOnly([
           "businessName", "ownerName", "mobile", "address", "category",
-          "description", "ownerUid", "ownerEmail", "status", "createdAt", "updatedAt"
+          "description", "ownerUid", "ownerEmail", "status", "createdAt",
+          "updatedAt"
         ]);
 
-      // Owners can only read their own application documents.
-      // Owner list queries must include where("ownerUid", "==", request.auth.uid).
+      // Admin can review all applications; an owner can read only their own.
       allow get, list: if isSuperAdmin()
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
 
-      // Only Super Admins can change review/subscription fields.
+      // Only Super Admin can approve or reject an application.
       allow update: if isSuperAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          "status", "reviewedAt", "reviewedBy", "approvedAt", "subscriptionDays", "expiresAt"
+          "status", "reviewedAt", "reviewedBy", "approvedAt",
+          "subscriptionDays", "expiresAt"
         ])
         && request.resource.data.status in ["approved", "rejected"];
 
       allow delete: if isSuperAdmin();
     }
 
-    // Deny every collection until its schema and ownership rules are explicitly designed.
+    match /businesses/{businessId} {
+      // Public reads are allowed only for LIVE businesses with a future expiry.
+      // Admin and the owning Google account can still read their records.
+      allow get, list: if isSuperAdmin()
+        || isOwnerOfBusiness()
+        || (
+          resource.data.status == "live"
+          && resource.data.expiresAt is timestamp
+          && resource.data.expiresAt > request.time
+        );
+
+      // Approval flow creates the public business record in an admin batch.
+      allow create: if isSuperAdmin()
+        && request.resource.data.ownerUid is string
+        && request.resource.data.applicationId is string
+        && request.resource.data.status == "live"
+        && request.resource.data.expiresAt is timestamp;
+
+      // Owner may edit only profile fields; ownership, status and expiry stay protected.
+      allow update: if isSuperAdmin()
+        || (
+          isOwnerOfBusiness()
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.applicationId == resource.data.applicationId
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.expiresAt == resource.data.expiresAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "about", "whatsapp", "hours", "website", "facebook", "updatedAt"
+          ])
+        );
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // All other collections remain closed until their access rules are designed.
     match /{document=**} {
       allow read, write: if false;
     }
