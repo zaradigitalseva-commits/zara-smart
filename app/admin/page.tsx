@@ -20,13 +20,13 @@ const modules = [
   { title: "LIVE वेबसाइट", description: "स्वीकृत मिनी वेबसाइट का नियंत्रण", icon: Globe, href: "/admin/live", status: "उपलब्ध" },
   { title: "कैटेगरी", description: "कैटेगरी जोड़ें, बदलें और बंद करें", icon: Tags, href: "/admin/categories", status: "उपलब्ध" },
   { title: "Subscription & Expired", description: "मंज़ूर सदस्यताओं की अवधि और एक्सपायरी", icon: CalendarClock, href: "/admin/subscriptions", status: "उपलब्ध" },
-  { title: "Photo Requests", description: "अतिरिक्त फोटो की अनुमति", icon: Image, href: "#photos", status: "अगला चरण" },
-  { title: "Customer Bills", description: "बिल और ग्राहक खरीद रिकॉर्ड", icon: Receipt, href: "#bills", status: "अगला चरण" },
-  { title: "Ambulance Management", description: "एम्बुलेंस और ड्राइवर प्रबंधन", icon: Ambulance, href: "#ambulance", status: "अगला चरण" },
-  { title: "Complaints", description: "ग्राहकों की शिकायतें", icon: MessageSquareWarning, href: "#complaints", status: "अगला चरण" },
-  { title: "Notifications", description: "मालिकों और ग्राहकों को सूचना", icon: Bell, href: "#notifications", status: "अगला चरण" },
+  { title: "Photo Requests", description: "अतिरिक्त फोटो की अनुमति", icon: Image, href: "/admin/photos", status: "उपलब्ध" },
+  { title: "Customer Bills", description: "बिल और ग्राहक खरीद रिकॉर्ड", icon: Receipt, href: "/admin/bills", status: "अगला चरण" },
+  { title: "Ambulance Management", description: "एम्बुलेंस और ड्राइवर प्रबंधन", icon: Ambulance, href: "/admin/ambulance", status: "अगला चरण" },
+  { title: "Complaints", description: "ग्राहकों की शिकायतें", icon: MessageSquareWarning, href: "/admin/complaints", status: "अगला चरण" },
+  { title: "Notifications", description: "मालिकों और ग्राहकों को सूचना", icon: Bell, href: "/admin/notifications", status: "अगला चरण" },
   { title: "Reports", description: "रजिस्ट्रेशन और सदस्यता रिपोर्ट", icon: ChartNoAxesCombined, href: "/admin/reports", status: "उपलब्ध" },
-  { title: "Admin Activity Log", description: "किस Admin ने क्या बदलाव किया", icon: Activity, href: "#activity", status: "अगला चरण" },
+  { title: "Admin Activity Log", description: "किस Admin ने क्या बदलाव किया", icon: Activity, href: "/admin/activity", status: "अगला चरण" },
   { title: "Admin Settings", description: "Super Admin और सुरक्षा", icon: Settings, href: "/admin/settings", status: "उपलब्ध" }
 ];
 
@@ -118,7 +118,7 @@ export default function AdminDashboardPage() {
           {modules.map(({title,description,icon:Icon,href,status}) => <a className="admin-module-card" href={href} key={title}><span className="admin-module-icon"><Icon size={21}/></span><span className="admin-module-copy"><strong>{title}</strong><small>{description}</small></span><span className={status === "उपलब्ध" ? "admin-status-ready" : "admin-status-pending"}>{status}</span></a>)}
         </div>
       </section>
-      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूरी पर LIVE बिज़नेस प्रोफाइल बनती है; सार्वजनिक डायरेक्टरी, प्रोफाइल और मालिक डैशबोर्ड उपलब्ध हैं। सदस्यता अवधि Admin द्वारा मैन्युअल रूप से बढ़ाई जाती है। वेबसाइट पर भुगतान या रसीद की प्रक्रिया नहीं है। बाकी मॉड्यूल पर काम जारी है।</p></div></section>
+      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूरी पर LIVE बिज़नेस प्रोफाइल बनती है; सार्वजनिक डायरेक्टरी, प्रोफाइल और मालिक डैशबोर्ड उपलब्ध हैं। सदस्यता अवधि Admin द्वारा मैन्युअल रूप से बढ़ाई जाती है। वेबसाइट पर भुगतान या रसीद की प्रक्रिया नहीं है। अन्य मॉड्यूल के डेटा रिकॉर्ड Firestore में आने पर यहाँ दिखेंगे।</p></div></section>
       <footer className="admin-footer">ZARA SMART · हर सुविधा, एक ही जगह!</footer>
     </div>
   </main>;
