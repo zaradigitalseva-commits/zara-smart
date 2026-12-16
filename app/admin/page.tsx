@@ -19,7 +19,6 @@ const modules = [
   { title: "सभी बिज़नेस", description: "सभी आवेदन, मालिक और सदस्यता स्थिति", icon: Store, href: "/admin/businesses", status: "उपलब्ध" },
   { title: "LIVE वेबसाइट", description: "स्वीकृत मिनी वेबसाइट का नियंत्रण", icon: Globe, href: "#live", status: "अगला चरण" },
   { title: "कैटेगरी", description: "कैटेगरी जोड़ें, बदलें और बंद करें", icon: Tags, href: "/admin/categories", status: "उपलब्ध" },
-  { title: "Payment Management", description: "भुगतान की जाँच और रिकॉर्ड", icon: Wallet, href: "#payments", status: "अगला चरण" },
   { title: "Subscription & Expired", description: "मंज़ूर सदस्यताओं की अवधि और एक्सपायरी", icon: CalendarClock, href: "/admin/subscriptions", status: "उपलब्ध" },
   { title: "Photo Requests", description: "अतिरिक्त फोटो की अनुमति", icon: Image, href: "#photos", status: "अगला चरण" },
   { title: "Customer Bills", description: "बिल और ग्राहक खरीद रिकॉर्ड", icon: Receipt, href: "#bills", status: "अगला चरण" },
@@ -94,7 +93,7 @@ export default function AdminDashboardPage() {
   const stats = [
     { label: "कुल रजिस्ट्रेशन", value: applications === null ? "—" : String(counts.total), note: applicationError || "सभी प्राप्त आवेदन", icon: Building2 },
     { label: "नए आवेदन", value: applications === null ? "—" : String(counts.pending), note: "मंज़ूरी की प्रतीक्षा में", icon: ClipboardList },
-    { label: "मंज़ूर आवेदन", value: applications === null ? "—" : String(counts.approved), note: "यह LIVE वेबसाइट की गिनती नहीं है", icon: Globe },
+    { label: "मंज़ूर आवेदन", value: applications === null ? "—" : String(counts.approved), note: "LIVE/मंज़ूर आवेदन", icon: Globe },
     { label: "Expired आवेदन", value: applications === null ? "—" : String(counts.expired), note: "मंज़ूर आवेदन जिनकी अवधि पूरी हुई", icon: CalendarClock },
     { label: "Active कैटेगरी", value: categories === null ? "—" : String(counts.activeCategories), note: categoryError || `कुल ${counts.totalCategories} · बंद ${counts.inactiveCategories}`, icon: Tags },
     { label: "शिकायतें", value: "—", note: "शिकायत मॉड्यूल अभी उपलब्ध नहीं", icon: MessageSquareWarning }
@@ -114,12 +113,12 @@ export default function AdminDashboardPage() {
         {stats.map(({label,value,note,icon:Icon}) => <article className="admin-stat" key={label}><span className="admin-stat-icon"><Icon size={20}/></span><small>{label}</small><strong>{value}</strong><p>{note}</p></article>)}
       </section>
       <section className="admin-modules-section">
-        <div className="admin-section-title"><div><span className="admin-kicker">MANAGEMENT</span><h2>Admin मेन्यू</h2></div><span>14 मॉड्यूल</span></div>
+        <div className="admin-section-title"><div><span className="admin-kicker">MANAGEMENT</span><h2>Admin मेन्यू</h2></div><span>13 मॉड्यूल</span></div>
         <div className="admin-modules-grid">
           {modules.map(({title,description,icon:Icon,href,status}) => <a className="admin-module-card" href={href} key={title}><span className="admin-module-icon"><Icon size={21}/></span><span className="admin-module-copy"><strong>{title}</strong><small>{description}</small></span><span className={status === "उपलब्ध" ? "admin-status-ready" : "admin-status-pending"}>{status}</span></a>)}
         </div>
       </section>
-      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूरी पर LIVE बिज़नेस प्रोफाइल बनती है; सार्वजनिक डायरेक्टरी, प्रोफाइल और मालिक डैशबोर्ड उपलब्ध हैं। सदस्यता रिन्यूअल Admin द्वारा भुगतान अलग से सत्यापित करने के बाद किया जाता है। बाकी मॉड्यूल पर काम जारी है।</p></div></section>
+      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूरी पर LIVE बिज़नेस प्रोफाइल बनती है; सार्वजनिक डायरेक्टरी, प्रोफाइल और मालिक डैशबोर्ड उपलब्ध हैं। सदस्यता अवधि Admin द्वारा मैन्युअल रूप से बढ़ाई जाती है। वेबसाइट पर भुगतान या रसीद की प्रक्रिया नहीं है। बाकी मॉड्यूल पर काम जारी है।</p></div></section>
       <footer className="admin-footer">ZARA SMART · हर सुविधा, एक ही जगह!</footer>
     </div>
   </main>;
