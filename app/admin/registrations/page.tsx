@@ -21,7 +21,10 @@ export default function AdminRegistrationsPage(){
   if(!window.confirm(status==="approved"?item.businessName+" का आवेदन मंज़ूर करके 30 दिन के लिए LIVE करें?":item.businessName+" का आवेदन Reject करें?"))return;
   setBusy(item.id);setError("");
   try{
-   const platformSettings=await getDoc(doc(db,"platformSettings","main"));\n   const configuredDays=Number(platformSettings.data()?.defaultSubscriptionDays)||30;\n   const approvedDays=status==="approved"?Math.max(1,Math.min(3650,configuredDays)):0;\n   const now=new Date();const expiry=new Date(now.getTime()+approvedDays*86400000);
+   const platformSettings=await getDoc(doc(db,"platformSettings","main"));
+   const configuredDays=Number(platformSettings.data()?.defaultSubscriptionDays)||30;
+   const approvedDays=status==="approved"?Math.max(1,Math.min(3650,configuredDays)):0;
+   const now=new Date();const expiry=new Date(now.getTime()+approvedDays*86400000);
    const batch=writeBatch(db);
    batch.update(doc(db,"businessApplications",item.id),{
     status,reviewedAt:serverTimestamp(),reviewedBy:user?.email||"",
