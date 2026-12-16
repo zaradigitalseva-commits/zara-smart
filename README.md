@@ -2,76 +2,70 @@
 
 **हर सुविधा, एक ही जगह!**
 
-ZARA SMART is an independent, mobile-first Next.js + Firebase city-directory project.
+ZARA SMART is an independent, mobile-first city directory built with Next.js and Firebase.
 
-## Technology
+## Technology and infrastructure
 - Next.js 15 App Router, React 19, TypeScript
-- Firebase Authentication (Google provider)
-- Cloud Firestore
+- Firebase Authentication with Google sign-in
+- Cloud Firestore; Firebase project: `zara-smart`, region: `asia-south1`
+- Firebase Spark plan; paid services are not enabled by this project configuration
 - Vercel deployment
 
-## Firebase project
-- Project ID: `zara-smart`
-- Web app nickname: `zara-smart`
-- Firestore region: `asia-south1`
-- Billing plan: Spark
-
-The Firebase web configuration in `lib/firebase.ts` is public client configuration. Never commit service-account keys, private credentials, or Admin SDK secrets.
-
-## Implemented today
+## Implemented features
 - Responsive homepage and Firestore-backed active category discovery.
-- Google sign-in.
-- Business application form. Applications are stored in `businessApplications` with the authenticated owner's UID and pending status.
-- WhatsApp notification link after successful registration, with an on-page fallback if a browser blocks the new tab.
+- Google sign-in for business owners and Super Admins.
+- Business registration saved to `businessApplications`, with owner UID/email, pending status and timestamps.
+- WhatsApp notification link to the administrator after registration, including a manual fallback link if the browser blocks the new tab.
 - Super Admin category management.
-- Super Admin application review (approve/reject) and read-only application/subscription views.
-- Firestore rules for categories and business applications, including owner-scoped reads and Super Admin-only review writes.
+- Super Admin application review. Approval creates a corresponding LIVE record in `businesses` with an expiry timestamp.
+- Public LIVE business directory with category filtering and text search.
+- Individual public business profile pages.
+- Owner dashboard scoped to the signed-in owner's businesses. Owners can edit About, WhatsApp, opening hours, website and Facebook details.
+- Subscription overview and manual Admin renewal. Admin must verify payment separately before using the renewal action. Early renewal adds days to the later of the current expiry or the current time.
+- Firestore rules in `firestore.rules` protect categories, applications and business records. Public business reads require LIVE status and a future expiry; owners can read their own records and edit only approved profile fields.
 
-## Not implemented yet
-- Owner dashboard and owner-editable business profile collection.
-- Public LIVE business directory and individual business mini-sites.
-- Secure image uploads, payments, subscription renewal processing, customer bills, ambulance dispatch, complaints, notifications, reports, and activity logs.
-- Separate Firestore rules for future owner profile, service, product, bill, and other collections. Do not create these collections until their data model and access rules are designed together.
+## Known gaps / not yet implemented
+- Automated payment collection, payment gateway, UPI verification and payment receipts.
+- Automatic renewal reminders before expiry and scheduled status synchronization. Public reads are blocked by expiry checks, but the stored status field is not automatically changed to `expired`.
+- Secure logo, cover, gallery and service-photo uploads. Firebase Storage has not been configured.
+- Owner-managed services, products, offers, appointments and customer records.
+- Customer bills and purchase history.
+- City/area/distance filters, geolocation-based nearby search and map navigation.
+- Ambulance dispatch/driver management, customer complaints, push notifications, reports and admin activity log.
+- Full settings and role-management interface.
+- Automated tests for Firestore Rules and end-to-end user journeys.
 
-An approved application is **not** automatically a public LIVE business website. The current approval flow records application approval and subscription dates only.
+Admin dashboard modules that are marked as upcoming are placeholders; do not treat them as operational until their routes and data workflows are implemented.
 
 ## Firestore security rules
-The source of truth in this repository is `firestore.rules`. Committing this file to GitHub does **not** publish it to Firebase.
+The source of truth is `firestore.rules` on the repository's `main` branch. A GitHub commit does **not** publish rules to Firebase automatically.
 
 To publish manually:
 1. Open [Firebase Console — Firestore Rules](https://console.firebase.google.com/project/zara-smart/firestore/rules).
 2. Select the `zara-smart` project and Firestore database.
-3. Replace the Rules editor contents with the complete `firestore.rules` file from the current `main` branch.
-4. Click **Publish**.
-5. Test as a normal signed-in user and as each authorized Super Admin. Confirm a user cannot read another owner's application or update approval fields.
+3. Review the complete `firestore.rules` file from `main`.
+4. Paste the reviewed rules into the Rules editor and click **Publish**.
+5. Test as an unauthenticated visitor, a normal owner, another owner's account, and each authorized Super Admin.
 
-Publication status is not verifiable from this repository; verify it in Firebase Console after every rules change.
+Publication status must be confirmed in Firebase Console. Do not assume that a GitHub update has deployed to Firebase.
 
 ## Authorized Super Admin accounts
 - `zaradigitalseva@gmail.com`
 - `ngogrant454@gmail.com`
 
-The UI email check is only for navigation and display. Firestore Rules independently enforce Super Admin access. Never rely on client-side checks as the security boundary.
+Client-side email checks only control the interface. Firestore Rules independently enforce access.
 
 ## Local development
 ```bash
 npm install
 npm run dev
-```
-
-Type-check the project:
-```bash
 npm run typecheck
-```
-
-Create a production build:
-```bash
 npm run build
 ```
 
-## Deployment checklist
-1. Add the production domain to Firebase Authentication → Settings → Authorized domains.
-2. Publish the reviewed Firestore rules in Firebase Console; GitHub commits alone do not deploy rules.
-3. Confirm the Vercel project is connected to this repository and deploys the intended `main` commit to Production.
-4. Test Google login, category reads, registration, WhatsApp fallback, admin approval, and cross-user data isolation.
+## Deployment and safety checklist
+1. Add the production domain to Firebase Authentication's authorized domains.
+2. Publish and test the reviewed Firestore rules in Firebase Console.
+3. Confirm Vercel Production deploys the intended GitHub `main` commit.
+4. Test registration, WhatsApp fallback, approval, owner profile edits, public expiry blocking and Admin manual renewal.
 5. Keep Firebase on Spark unless a paid feature is explicitly reviewed and approved.
