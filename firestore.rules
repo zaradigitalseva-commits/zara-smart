@@ -16,7 +16,7 @@ service cloud.firestore {
    allow delete: if isSuperAdmin();
   }
   match /businesses/{id}{
-   allow get,list: if resource.data.status=="live" || isSuperAdmin() || (signedIn() && resource.data.ownerUid==request.auth.uid);
+   allow get,list: if isSuperAdmin() || (signedIn() && resource.data.ownerUid==request.auth.uid) || (resource.data.status=="live" && resource.data.expiresAt is timestamp && resource.data.expiresAt > request.time);
    allow create: if isSuperAdmin() && request.resource.data.ownerUid is string && request.resource.data.applicationId is string && request.resource.data.status=="live";
    allow update: if isSuperAdmin() || (signedIn() && resource.data.ownerUid==request.auth.uid && request.resource.data.ownerUid==resource.data.ownerUid && request.resource.data.applicationId==resource.data.applicationId && request.resource.data.status==resource.data.status && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["about","whatsapp","hours","website","facebook","updatedAt"]));
    allow delete: if isSuperAdmin();
