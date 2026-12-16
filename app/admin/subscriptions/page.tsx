@@ -27,11 +27,11 @@ export default function AdminSubscriptionsPage() {
   const shown = approved.filter(r=>filter==="all"||(filter==="active"&&!r.expired)||(filter==="expired"&&r.expired)).sort((a,b)=>(ms(a.expiresAt)||0)-(ms(b.expiresAt)||0));
 
   const renew = async (r: Row) => {
-    const raw = window.prompt("भुगतान बाहर से प्राप्त और सत्यापित करने के बाद कितने दिन जोड़ने हैं? (1 से 3650)", "30");
+    const raw = window.prompt("कितने दिन जोड़ने हैं? (1 से 3650)", "30");
     if (raw === null) return;
     const days = Number(raw);
     if (!Number.isInteger(days) || days < 1 || days > 3650) { setError("अवधि 1 से 3650 पूरे दिन के बीच रखें।"); return; }
-    if (!window.confirm(r.businessName+" की सदस्यता में "+days+" दिन जोड़ें? केवल प्राप्त और सत्यापित भुगतान के बाद पुष्टि करें।")) return;
+    if (!window.confirm(r.businessName+" की सदस्यता में "+days+" दिन जोड़ें?")) return;
     setBusy(r.id); setError("");
     try {
       const now = Date.now();
@@ -56,7 +56,7 @@ export default function AdminSubscriptionsPage() {
   return <main className="register-page"><div className="register-wrap">
     <a className="register-back" href="/admin"><ArrowLeft size={17}/> Admin Dashboard</a>
     <section className="register-card">
-      <div className="register-heading"><span className="register-icon"><CalendarClock size={25}/></span><div><span className="section-kicker">ZARA SMART SUPER ADMIN</span><h1>Subscription & Expired</h1><p>सदस्यता देखें और भुगतान अलग से सत्यापित करने के बाद अवधि बढ़ाएँ। जल्दी रिन्यू करने पर बची हुई अवधि भी सुरक्षित रहेगी।</p></div></div>
+      <div className="register-heading"><span className="register-icon"><CalendarClock size={25}/></span><div><span className="section-kicker">ZARA SMART SUPER ADMIN</span><h1>Subscription & Expired</h1><p>सदस्यता देखें और जरूरत के अनुसार अवधि बढ़ाएँ। जल्दी रिन्यू करने पर बची हुई अवधि भी सुरक्षित रहेगी।</p></div></div>
       <div className="register-account">लॉगिन: {user.email}<button className="admin-logout" onClick={()=>signOut(auth)}><LogOut size={15}/> Logout</button></div>
       <div className="admin-registration-summary"><span>कुल मंज़ूर <b>{approved.length}</b></span><span>चालू <b>{approved.filter(r=>!r.expired).length}</b></span><span>समाप्त <b>{approved.filter(r=>r.expired).length}</b></span></div>
       <div className="business-filter-bar"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="सदस्यता फ़िल्टर"><option value="all">सभी सदस्यताएँ</option><option value="active">चालू</option><option value="expired">समाप्त</option></select></div>
@@ -65,9 +65,9 @@ export default function AdminSubscriptionsPage() {
       <div className="admin-app-list">{shown.map(r=><article className="admin-app-card" key={r.id}>
         <div className="admin-app-head"><div><strong>{r.businessName||"बिज़नेस"}</strong><small>{r.ownerName||"मालिक का नाम नहीं"} · {r.ownerEmail||""}</small></div><span className={"admin-app-status "+(r.expired?"rejected":"approved")}>{r.expired?"समाप्त":"चालू"}</span></div>
         <div className="admin-app-details"><p><b>मोबाइल:</b> {r.mobile||"—"}</p><p><b>कुल दी गई अवधि:</b> {r.subscriptionDays ? r.subscriptionDays+" दिन" : "—"}</p><p><b>मंज़ूरी तारीख:</b> {date(r.approvedAt)}</p><p><b>समाप्ति तारीख:</b> {date(r.expiresAt)}</p><p className="admin-app-id">Application ID: {r.id}</p></div>
-        <button className="register-submit" disabled={!!busy} onClick={()=>renew(r)}><RefreshCw size={16}/>{busy===r.id?"सेव हो रहा है…":"भुगतान सत्यापित · रिन्यू करें"}</button>
+        <button className="register-submit" disabled={!!busy} onClick={()=>renew(r)}><RefreshCw size={16}/>{busy===r.id?"सेव हो रहा है…":"अवधि बढ़ाएँ"}</button>
       </article>)}</div>
-      <p className="register-note">यह मैन्युअल Admin रिन्यूअल है। वेबसाइट भुगतान अपने-आप नहीं लेती और कोई भुगतान सत्यापित नहीं करती।</p>
+      <p className="register-note">रिन्यूअल Admin द्वारा मैन्युअल रूप से किया जाता है। इस वेबसाइट में भुगतान, UPI, UTR या रसीद की प्रक्रिया नहीं है। जल्दी रिन्यू करने पर मौजूदा बची हुई अवधि खत्म होने के बाद नए दिन जुड़ेंगे।</p>
     </section>
   </div></main>;
 }
