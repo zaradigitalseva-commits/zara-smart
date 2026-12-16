@@ -10,7 +10,7 @@ type Business={businessName:string;category:string;address:string;mobile:string;
 export default function PublicBusinessPage(){
  const params=useParams<{id:string}>();
  const [item,setItem]=useState<Business|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
- useEffect(()=>onSnapshot(doc(db,"businesses",params.id),s=>{if(s.exists()&&s.data().status==="live")setItem(s.data() as Business);else setItem(null);setLoading(false);},e=>{console.error(e);setError("जानकारी लोड नहीं हुई।");setLoading(false);}),[params.id]);
+ useEffect(()=>onSnapshot(doc(db,"businesses",params.id),s=>{const data=s.data();const expiry=data?.expiresAt?.toMillis?.() ?? (typeof data?.expiresAt?.seconds==="number" ? data.expiresAt.seconds*1000 : 0);if(s.exists()&&data.status==="live"&&expiry>Date.now())setItem(data as Business);else setItem(null);setLoading(false);},e=>{console.error(e);setError("जानकारी लोड नहीं हुई।");setLoading(false);}),[params.id]);
  if(loading)return <main className="register-page"><div className="register-card">लोड हो रहा है…</div></main>;
  if(!item)return <main className="register-page"><div className="register-card"><a className="register-back" href="/"><ArrowLeft size={17}/> होम</a><h1>बिज़नेस उपलब्ध नहीं है</h1><p>{error||"यह लिस्टिंग LIVE नहीं है या हटाई जा चुकी है।"}</p></div></main>;
  const phone=(item.whatsapp||item.mobile||"").replace(/\D/g,"");
