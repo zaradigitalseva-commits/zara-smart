@@ -25,7 +25,7 @@ export default function BusinessesPage(){
  <div className="admin-app-list">{shown.map(b=><article className="admin-app-card" key={b.id}><div className="admin-app-head"><div><strong>{b.businessName||"बिज़नेस"}</strong><small>{b.category||""}</small></div><span className="admin-app-status approved">LIVE</span></div>
  {b.description&&<p>{b.description}</p>}{b.about&&<p>{b.about}</p>}
  <div className="admin-app-details">{b.address&&<p><MapPin size={15}/> {b.address}</p>}{b.mobile&&<p><Phone size={15}/> <a href={"tel:"+b.mobile}>{b.mobile}</a></p>}{b.hours&&<p>समय: {b.hours}</p>}</div>
- <div className="admin-app-actions">{b.mobile&&<a href={"tel:"+b.mobile}>कॉल करें</a>}{b.whatsapp&&<a href={"https://wa.me/91"+b.whatsapp.replace(/\D/g,"")} target="_blank" rel="noopener noreferrer">WhatsApp</a>}{b.website&&<a href={b.website.startsWith("http")?b.website:"https://"+b.website} target="_blank" rel="noopener noreferrer">वेबसाइट</a>}</div>
+ <div className="admin-app-actions"><a href={"/businesses/"+b.id}>प्रोफाइल देखें</a>{b.mobile&&<a href={"tel:"+b.mobile}>कॉल करें</a>}{b.whatsapp&&<a href={"https://wa.me/91"+b.whatsapp.replace(/\D/g,"")} target="_blank" rel="noopener noreferrer">WhatsApp</a>}{b.website&&<a href={b.website.startsWith("http")?b.website:"https://"+b.website} target="_blank" rel="noopener noreferrer">वेबसाइट</a>}</div>
  </article>)}</div>
  </section></div></main>;
 }
