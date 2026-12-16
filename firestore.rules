@@ -127,6 +127,14 @@ service cloud.firestore {
     match /notifications/{recordId} { allow read, list: if isSuperAdmin(); }
     match /adminActivityLogs/{recordId} { allow read, list: if isSuperAdmin(); }
 
+    // Admin-only operational data. Only authenticated Super Admins can manage these records.
+    match /photoRequests/{recordId} { allow read, list, create, update, delete: if isSuperAdmin(); }
+    match /customerBills/{recordId} { allow read, list, create, update, delete: if isSuperAdmin(); }
+    match /ambulances/{recordId} { allow read, list, create, update, delete: if isSuperAdmin(); }
+    match /complaints/{recordId} { allow read, list, create, update, delete: if isSuperAdmin(); }
+    match /notifications/{recordId} { allow read, list, create, update, delete: if isSuperAdmin(); }
+    match /adminActivityLogs/{recordId} { allow read, list, create, update, delete: if isSuperAdmin(); }
+
     // All other collections remain closed until their access rules are designed.
     match /{document=**} {
       allow read, write: if false;
