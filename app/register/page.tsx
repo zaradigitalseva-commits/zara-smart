@@ -82,7 +82,8 @@ export default function RegisterBusiness() {
           <label className="register-full">पूरा पता *<textarea required rows={3} value={address} onChange={e=>setAddress(e.target.value)} placeholder="दुकान / सर्विस का पूरा पता, एरिया और शहर"/></label>
           <label className="register-full">बिज़नेस के बारे में जानकारी<textarea rows={3} value={description} onChange={e=>setDescription(e.target.value)} placeholder="आप क्या सामान बेचते हैं या कौन-सी सेवा देते हैं?"/></label>
         </div>
-        <p className="register-note">लोगो और बैनर फोटो जोड़ने की सुविधा अगले चरण में सुरक्षित अपलोड के साथ उपलब्ध होगी। अभी आवेदन बिना फोटो के जमा करें।</p>\n        <button className="register-submit" type="submit" disabled={busy||categoriesLoading||categoryOptions.length===0}>{busy?"जमा हो रहा है…":"रजिस्ट्रेशन जमा करें"} <ArrowLeft size={17}/></button>
+        <p className="register-note">लोगो और बैनर फोटो जोड़ने की सुविधा अगले चरण में सुरक्षित अपलोड के साथ उपलब्ध होगी। अभी आवेदन बिना फोटो के जमा करें।</p>
+        <button className="register-submit" type="submit" disabled={busy||categoriesLoading||categoryOptions.length===0}>{busy?"जमा हो रहा है…":"रजिस्ट्रेशन जमा करें"} <ArrowLeft size={17}/></button>
       </form>
       {notice&&<div className="register-notice" role="status">{notice}{whatsappUrl&&<p><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">Admin को WhatsApp पर जानकारी भेजें</a></p>}</div>}
       <p className="register-foot">Admin की जाँच और मंज़ूरी के बाद ही बिज़नेस LIVE होगा।</p>
