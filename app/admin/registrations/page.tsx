@@ -2,7 +2,7 @@
 
 import { useEffect,useMemo,useState } from "react";
 import { onAuthStateChanged,signInWithPopup,signOut,User } from "firebase/auth";
-import { collection,doc,onSnapshot,orderBy,query,serverTimestamp,updateDoc } from "firebase/firestore";
+import { collection,doc,onSnapshot,orderBy,query,serverTimestamp,writeBatch } from "firebase/firestore";
 import { auth,db,googleProvider } from "@/lib/firebase";
 import { ArrowLeft,CheckCircle2,Clock3,LogIn,LogOut,ShieldCheck,XCircle } from "lucide-react";
 
@@ -17,16 +17,23 @@ export default function AdminRegistrationsPage(){
  useEffect(()=>{if(!admin)return;return onSnapshot(query(collection(db,"businessApplications"),orderBy("createdAt","desc")),s=>{setItems(s.docs.map(d=>({id:d.id,...d.data()} as Application)));setError("");},e=>{console.error(e);setError("आवेदन नहीं पढ़े जा सके। Firestore Rules प्रकाशित हैं या नहीं जाँचें।");});},[admin]);
  const pending=useMemo(()=>items.filter(x=>x.status==="pending"),[items]);
  const changeStatus=async(item:Application,status:"approved"|"rejected")=>{
-  const days=status==="approved"?Number(window.prompt("मंज़ूरी के बाद कितने दिन की सदस्यता देनी है?", "30")):0;
-  if(status==="approved"&&(!Number.isFinite(days)||days<1||days>3650)){setError("अवधि 1 से 3650 दिन के बीच रखें।");return;}
-  if(!window.confirm(status==="approved"?item.businessName+" का आवेदन मंज़ूर करके "+days+" दिन की अवधि शुरू करें? (इससे वेबसाइट अभी LIVE नहीं बनेगी।)":item.businessName+" का आवेदन Reject करें?"))return;
+  const days=status==="approved"?30:0;
+  if(!window.confirm(status==="approved"?item.businessName+" का आवेदन मंज़ूर करके 30 दिन के लिए LIVE करें?":item.businessName+" का आवेदन Reject करें?"))return;
   setBusy(item.id);setError("");
   try{
    const now=new Date();const expiry=new Date(now.getTime()+days*86400000);
-   await updateDoc(doc(db,"businessApplications",item.id),{
+   const batch=writeBatch(db);
+   batch.update(doc(db,"businessApplications",item.id),{
     status,reviewedAt:serverTimestamp(),reviewedBy:user?.email||"",
     ...(status==="approved"?{approvedAt:serverTimestamp(),subscriptionDays:days,expiresAt:expiry}:{})
    });
+   if(status==="approved") batch.set(doc(db,"businesses",item.id),{
+    applicationId:item.id,businessName:item.businessName,ownerName:item.ownerName,mobile:item.mobile,
+    address:item.address,category:item.category,description:item.description||"",
+    ownerUid:item.ownerUid,ownerEmail:item.ownerEmail,status:"live",
+    approvedAt:serverTimestamp(),expiresAt:expiry,createdAt:item.createdAt||serverTimestamp(),updatedAt:serverTimestamp()
+   });
+   await batch.commit();
   }catch(e){console.error(e);setError("बदलाव सेव नहीं हुआ। Firestore Rules की जाँच करें।");}
   finally{setBusy("");}
  };
@@ -36,7 +43,7 @@ export default function AdminRegistrationsPage(){
  return <main className="register-page"><div className="register-wrap">
   <a className="register-back" href="/admin"><ArrowLeft size={17}/> Admin Dashboard</a>
   <section className="register-card">
-   <div className="register-heading"><span className="register-icon"><ShieldCheck size={25}/></span><div><span className="section-kicker">ZARA SMART SUPER ADMIN</span><h1>नई रजिस्ट्रेशन</h1><p>आवेदन जाँचें, मंज़ूर करें या Reject करें। मंज़ूरी से आवेदन स्वीकृत होगा; सार्वजनिक वेबसाइट LIVE करने का चरण अभी अलग से बनना बाकी है।</p></div></div>
+   <div className="register-heading"><span className="register-icon"><ShieldCheck size={25}/></span><div><span className="section-kicker">ZARA SMART SUPER ADMIN</span><h1>नई रजिस्ट्रेशन</h1><p>आवेदन जाँचें। Approve करते ही बिज़नेस 30 दिन के लिए LIVE होगा और मालिक को WhatsApp पर संपर्क किया जा सकेगा।</p></div></div>
    <div className="register-account">लॉगिन: {user.email}<button className="admin-logout" onClick={()=>signOut(auth)}><LogOut size={15}/> Logout</button></div>
    <div className="admin-registration-summary"><span>कुल आवेदन <b>{items.length}</b></span><span>मंज़ूरी बाकी <b>{pending.length}</b></span></div>
    {error&&<div className="register-notice">{error}</div>}
