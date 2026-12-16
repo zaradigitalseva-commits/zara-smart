@@ -81,7 +81,7 @@ export default function AdminBusinessesPage() {
   return <main className="register-page"><div className="register-wrap">
     <a className="register-back" href="/admin"><ArrowLeft size={17}/> Admin Dashboard</a>
     <section className="register-card">
-      <div className="register-heading"><span className="register-icon"><Building2 size={25}/></span><div><span className="section-kicker">ZARA SMART SUPER ADMIN</span><h1>सभी बिज़नेस रिकॉर्ड</h1><p>यहाँ सभी रजिस्ट्रेशन आवेदन दिखते हैं। मंज़ूर आवेदन अभी अपने आप LIVE वेबसाइट नहीं बनते।</p></div></div>
+      <div className="register-heading"><span className="register-icon"><Building2 size={25}/></span><div><span className="section-kicker">ZARA SMART SUPER ADMIN</span><h1>सभी बिज़नेस रिकॉर्ड</h1><p>यहाँ सभी रजिस्ट्रेशन आवेदन दिखते हैं। मंज़ूरी के बाद LIVE प्रोफाइल बनती है। सदस्यता समाप्त होने पर सार्वजनिक लिस्टिंग अपने-आप छिप जाती है।</p></div></div>
       <div className="register-account">लॉगिन: {user.email}<button className="admin-logout" onClick={() => signOut(auth)}><LogOut size={15}/> Logout</button></div>
       <div className="admin-registration-summary"><span>कुल <b>{counts.all}</b></span><span>Pending <b>{counts.pending}</b></span><span>मंज़ूर <b>{counts.approved}</b></span><span>Reject <b>{counts.rejected}</b></span><span>समाप्त <b>{counts.expired}</b></span></div>
       <div className="business-filter-bar">
