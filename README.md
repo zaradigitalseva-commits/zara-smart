@@ -21,11 +21,11 @@ ZARA SMART is an independent, mobile-first city directory built with Next.js and
 - Public LIVE business directory with category filtering and text search.
 - Individual public business profile pages.
 - Owner dashboard scoped to the signed-in owner's businesses. Owners can edit About, WhatsApp, opening hours, website and Facebook details.
-- Subscription overview and manual Admin renewal. Admin must verify payment separately before using the renewal action. Early renewal adds days to the later of the current expiry or the current time.
+- Subscription overview and manual Admin renewal. Early renewal adds days to the later of the current expiry or the current time. No payment, UPI, UTR or receipt workflow is included in the website.
 - Firestore rules in `firestore.rules` protect categories, applications and business records. Public business reads require LIVE status and a future expiry; owners can read their own records and edit only approved profile fields.
 
 ## Known gaps / not yet implemented
-- Automated payment collection, payment gateway, UPI verification and payment receipts.
+- Automated subscription reminders and scheduled expiry status synchronization. No in-app payment, UPI, UTR or receipt workflow is intended.
 - Automatic renewal reminders before expiry and scheduled status synchronization. Public reads are blocked by expiry checks, but the stored status field is not automatically changed to `expired`.
 - Secure logo, cover, gallery and service-photo uploads. Firebase Storage has not been configured.
 - Owner-managed services, products, offers, appointments and customer records.
