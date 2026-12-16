@@ -2,7 +2,7 @@
 
 import { useEffect, useState, FormEvent } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { addDoc, collection, onSnapshot, query, serverTimestamp, where } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, onSnapshot, query, serverTimestamp, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { ArrowLeft, Store, ShieldCheck } from "lucide-react";
 
