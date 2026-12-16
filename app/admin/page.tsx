@@ -6,7 +6,7 @@ import { collection, onSnapshot } from "firebase/firestore";
 import {
   Activity, Ambulance, Bell, Building2, CalendarClock, ChartNoAxesCombined,
   ClipboardList, Globe, Image, LogIn, LogOut, MessageSquareWarning,
-  Receipt, Settings, ShieldCheck, Store, Tags, Wallet
+  Receipt, Settings, ShieldCheck, Store, Tags
 } from "lucide-react";
 import { auth, db, googleProvider } from "@/lib/firebase";
 
@@ -25,7 +25,7 @@ const modules = [
   { title: "Ambulance Management", description: "एम्बुलेंस और ड्राइवर प्रबंधन", icon: Ambulance, href: "#ambulance", status: "अगला चरण" },
   { title: "Complaints", description: "ग्राहकों की शिकायतें", icon: MessageSquareWarning, href: "#complaints", status: "अगला चरण" },
   { title: "Notifications", description: "मालिकों और ग्राहकों को सूचना", icon: Bell, href: "#notifications", status: "अगला चरण" },
-  { title: "Reports", description: "रजिस्ट्रेशन और भुगतान रिपोर्ट", icon: ChartNoAxesCombined, href: "#reports", status: "अगला चरण" },
+  { title: "Reports", description: "रजिस्ट्रेशन और सदस्यता रिपोर्ट", icon: ChartNoAxesCombined, href: "#reports", status: "अगला चरण" },
   { title: "Admin Activity Log", description: "किस Admin ने क्या बदलाव किया", icon: Activity, href: "#activity", status: "अगला चरण" },
   { title: "Admin Settings", description: "Super Admin और सुरक्षा", icon: Settings, href: "#settings", status: "अगला चरण" }
 ];
