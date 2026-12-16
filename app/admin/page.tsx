@@ -119,7 +119,7 @@ export default function AdminDashboardPage() {
           {modules.map(({title,description,icon:Icon,href,status}) => <a className="admin-module-card" href={href} key={title}><span className="admin-module-icon"><Icon size={21}/></span><span className="admin-module-copy"><strong>{title}</strong><small>{description}</small></span><span className={status === "उपलब्ध" ? "admin-status-ready" : "admin-status-pending"}>{status}</span></a>)}
         </div>
       </section>
-      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूर आवेदन को अभी LIVE वेबसाइट न समझें—मालिक की वेबसाइट और सार्वजनिक लिस्टिंग का मॉड्यूल अभी बनना बाकी है। शिकायतें, भुगतान और अन्य मॉड्यूल भी तैयार होने पर ही चालू होंगे।</p></div></section>
+      <section className="admin-notice-panel"><ShieldCheck size={20}/><div><strong>डेटा सुरक्षा और स्थिति</strong><p>आवेदन और कैटेगरी की गिनती Firestore से लाइव आती है। मंज़ूरी पर LIVE बिज़नेस प्रोफाइल बनती है; सार्वजनिक डायरेक्टरी, प्रोफाइल और मालिक डैशबोर्ड उपलब्ध हैं। सदस्यता रिन्यूअल Admin द्वारा भुगतान अलग से सत्यापित करने के बाद किया जाता है। बाकी मॉड्यूल पर काम जारी है।</p></div></section>
       <footer className="admin-footer">ZARA SMART · हर सुविधा, एक ही जगह!</footer>
     </div>
   </main>;
