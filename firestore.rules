@@ -119,7 +119,15 @@ service cloud.firestore {
       allow delete: if isSuperAdmin();
     }
 
-    // Admin-only read access for operational modules. Records are not fabricated by the UI.\n    match /photoRequests/{recordId} { allow read, list: if isSuperAdmin(); }\n    match /customerBills/{recordId} { allow read, list: if isSuperAdmin(); }\n    match /ambulances/{recordId} { allow read, list: if isSuperAdmin(); }\n    match /complaints/{recordId} { allow read, list: if isSuperAdmin(); }\n    match /notifications/{recordId} { allow read, list: if isSuperAdmin(); }\n    match /adminActivityLogs/{recordId} { allow read, list: if isSuperAdmin(); }\n\n    // All other collections remain closed until their access rules are designed.
+    // Admin-only read access for operational modules. Records are not fabricated by the UI.
+    match /photoRequests/{recordId} { allow read, list: if isSuperAdmin(); }
+    match /customerBills/{recordId} { allow read, list: if isSuperAdmin(); }
+    match /ambulances/{recordId} { allow read, list: if isSuperAdmin(); }
+    match /complaints/{recordId} { allow read, list: if isSuperAdmin(); }
+    match /notifications/{recordId} { allow read, list: if isSuperAdmin(); }
+    match /adminActivityLogs/{recordId} { allow read, list: if isSuperAdmin(); }
+
+    // All other collections remain closed until their access rules are designed.
     match /{document=**} {
       allow read, write: if false;
     }
