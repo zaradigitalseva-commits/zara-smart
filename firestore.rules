@@ -19,7 +19,26 @@ service cloud.firestore {
         && resource.data.ownerUid == request.auth.uid;
     }
 
-    match /platformSettings/{settingId} {\n      allow read: if signedIn();\n      allow create, update: if isSuperAdmin()\n        && settingId == "main"\n        && request.resource.data.keys().hasOnly([\n          "platformName", "registrationOpen", "maintenanceMode",\n          "defaultSubscriptionDays", "expiryWarningDays", "updatedAt", "updatedBy"\n        ])\n        && request.resource.data.platformName is string\n        && request.resource.data.platformName.size() > 0\n        && request.resource.data.defaultSubscriptionDays is int\n        && request.resource.data.defaultSubscriptionDays >= 1\n        && request.resource.data.defaultSubscriptionDays <= 3650\n        && request.resource.data.expiryWarningDays is int\n        && request.resource.data.expiryWarningDays >= 0\n        && request.resource.data.expiryWarningDays <= 30;\n      allow delete: if false;\n    }\n\n    match /categories/{categoryId} {
+    match /platformSettings/{settingId} {
+      allow read: if signedIn();
+      allow create, update: if isSuperAdmin()
+        && settingId == "main"
+        && request.resource.data.keys().hasOnly([
+          "platformName", "registrationOpen", "maintenanceMode",
+          "defaultSubscriptionDays", "expiryWarningDays", "updatedAt", "updatedBy"
+        ])
+        && request.resource.data.platformName is string
+        && request.resource.data.platformName.size() > 0
+        && request.resource.data.defaultSubscriptionDays is int
+        && request.resource.data.defaultSubscriptionDays >= 1
+        && request.resource.data.defaultSubscriptionDays <= 3650
+        && request.resource.data.expiryWarningDays is int
+        && request.resource.data.expiryWarningDays >= 0
+        && request.resource.data.expiryWarningDays <= 30;
+      allow delete: if false;
+    }
+
+    match /categories/{categoryId} {
       allow read: if isSuperAdmin()
         || resource.data.active == true;
 
